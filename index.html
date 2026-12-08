@@ -154,7 +154,7 @@
       <div id="hud" class="row" style="display:none">
         <span class="pill">Year <b id="yearNum">1</b>/6</span>
         <span class="pill">Social Cohesion <span class="track" id="cohTrack"></span></span>
-        <span class="pill">Gini gap <b id="giniNow">–</b></span>
+        <span class="pill">Inequality gap <b id="giniNow">–</b></span>
       </div>
     </div>
     <div id="screen"></div>
@@ -194,7 +194,7 @@
       <div class="step"><b>③ Action</b><br>Each player picks one: education, business/property, repay, borrow, or pass. Short on cash → auto-borrow.<br><small>▸ Credit constraint: the poor have lower limits and higher interest (1.5× vs 1.1×).</small></div>
       <div class="step"><b>④ Policy Vote</b><br>Draw 1 policy card; everyone gets 1 vote, <b>majority passes</b>.<br><small>▸ Politics of redistribution: most reforms help the poor, hurt the rich.</small></div>
     </div>
-    <p class="lead"><b>Year-end settlement:</b> measure the "richest − poorest" wealth gap (= the Gini). Gap &gt; 12 → social cohesion −1; ≤ 6 → +1. <b>Cohesion at zero → social unrest:</b> everyone loses 1/3 of cash, the top 2 lose extra.</p>
+    <p class="lead"><b>Year-end settlement:</b> measure the "richest − poorest" wealth gap — a simplified measure of inequality (a proxy for the Gini coefficient). Gap &gt; 12 → social cohesion −1; ≤ 6 → +1. <b>Cohesion at zero → social unrest:</b> everyone loses 1/3 of cash, the top 2 lose extra.</p>
     <div class="foot"><span>The Starting Line Rulebook · Page 1 of 2</span><span>Mechanics = Economics</span></div>
   </div>
 
@@ -232,7 +232,7 @@
       <p><b>Shock cards</b> → External Shock</p>
       <p><b>Education / Business cards</b> → Human Capital</p>
       <p><b>Progressive tax / transfer cards</b> → Progressive Taxation &amp; Transfers</p>
-      <p><b>Richest − poorest gap</b> → Gini Coefficient</p>
+      <p><b>Richest − poorest gap</b> → Simplified inequality measure (proxy for the Gini coefficient)</p>
       <p><b>Social-cohesion track</b> → Social Cost of Inequality</p>
       <p><b>Total wealth up, gap widens first</b> → Kuznets Curve</p>
       <p><b>Dual win condition</b> → Collective Action Problem</p>
@@ -269,7 +269,7 @@
           <li>Why the bottom struggles to get ahead through effort alone (<b>poverty trap</b> + <b>credit constraint</b>)</li>
           <li>Why the same shock hits the poor and rich so differently (<b>regressive vulnerability</b>)</li>
           <li>How progressive tax, transfers and public education change the outcome (<b>redistribution tools</b>)</li>
-          <li>How extreme inequality (high <b>Gini</b>) ultimately harms everyone, including the rich</li>
+          <li>How extreme inequality (high <b>inequality</b>) ultimately harms everyone, including the rich</li>
         </ul>
       </div>
       <div class="cell wide">
@@ -279,7 +279,7 @@
           <li><b>Regressive shock cards:</b> flat costs that hit the poor harder.</li>
           <li><b>Invest vs borrow:</b> upgrades need capital; the poor can only borrow at high interest.</li>
           <li><b>Policy voting:</b> the group votes on redistribution; the rich often vote against.</li>
-          <li><b>Gini + social-cohesion track:</b> too wide a gap triggers social unrest.</li>
+          <li><b>Inequality gap + social-cohesion track:</b> too wide a gap triggers social unrest.</li>
         </ul>
       </div>
       <div class="cell">
@@ -420,7 +420,7 @@ function renderSetup(){
       <b>2 Shock</b>: draw 1 shock card; a flat cost hits the poor harder.<br>
       <b>3 Action</b>: each player picks one — education, business/property, repay, borrow, or pass. If you can't afford an investment you can auto-borrow the shortfall (added to debt).<br>
       <b>4 Policy vote</b>: draw 1 policy card, everyone gets 1 vote, majority passes.<br>
-      <b>Year end</b>: measure the "richest − poorest" gap (the Gini). Too wide → social cohesion falls; at zero → social unrest: everyone loses, hoarders worst.</div>
+      <b>Year end</b>: measure the "richest − poorest" gap (a simplified measure of inequality). Too wide → social cohesion falls; at zero → social unrest: everyone loses, hoarders worst.</div>
     </details>
   </div>`;
 }

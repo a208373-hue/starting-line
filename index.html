@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Starting Line — Game, Rulebook & Concept Canvas</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280; --line:#e3ddd0;
+    --accent:#2d6a4f; --accent2:#b08968; --warn:#c0392b; --good:#2f9e44; --gold:#c9a227;
+    --q1:#c0392b; --q2:#e08e45; --q3:#9a8c6a; --q4:#5b8c6e; --q5:#2d6a4f;
+    --box:#faf8f2; --shadow:0 2px 10px rgba(31,36,48,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* ---- top navigation ---- */
+  .nav{position:sticky;top:0;z-index:50;background:#1f2430;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+  .nav .brand{font-weight:800;letter-spacing:.5px;margin-right:6px}
+  .nav .brand small{display:block;font-size:10px;color:#b7b2a6;font-weight:400;letter-spacing:1px}
+  .nav button{font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border:none;border-radius:8px;padding:7px 14px;background:#3a4150;color:#e9e6df}
+  .nav button.active{background:var(--accent);color:#fff}
+  .nav .hintp{margin-left:auto;font-size:11px;color:#b7b2a6}
+  section[hidden]{display:none}
+
+  /* ===================== VIEW: GAME ===================== */
+  #view-game .wrap{max-width:1000px;margin:0 auto;padding:16px}
+  #view-game h1{font-size:24px;margin:0;letter-spacing:.5px}
+  #view-game h1 small{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:1px;display:block;margin-top:2px}
+  #view-game .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;margin:14px 0}
+  #view-game button{font-family:inherit;font-size:15px;cursor:pointer;border:none;border-radius:9px;padding:10px 16px;background:var(--accent);color:#fff;transition:.15s;font-weight:600}
+  #view-game button:hover{filter:brightness(1.08)}
+  #view-game button:disabled{background:#cfcabd;color:#8a8577;cursor:not-allowed}
+  #view-game button.sec{background:#eee8da;color:var(--ink)}
+  #view-game button.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+  #view-game button.warn{background:var(--warn)}
+  #view-game .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  #view-game .spread{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  #view-game .pill{display:inline-flex;align-items:center;gap:6px;background:#eee8da;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600}
+  #view-game .players{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  #view-game .pcard{border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;position:relative;overflow:hidden}
+  #view-game .pcard .qtag{position:absolute;top:0;right:0;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-bottom-left-radius:8px}
+  #view-game .pcard h3{margin:0 0 6px;font-size:15px}
+  #view-game .stat{display:flex;justify-content:space-between;font-size:13px;padding:1px 0}
+  #view-game .stat b{font-variant-numeric:tabular-nums}
+  #view-game .big{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+  #view-game .muted{color:var(--muted)}
+  #view-game .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+  #view-game .log{max-height:200px;overflow:auto;font-size:13px;background:#faf8f2;border:1px solid var(--line);border-radius:10px;padding:10px}
+  #view-game .log div{padding:2px 0;border-bottom:1px dashed #ece5d7}
+  #view-game .log div:last-child{border:none}
+  #view-game .track{display:flex;gap:4px}
+  #view-game .track .seg{width:22px;height:12px;border-radius:3px;background:#e3ddd0}
+  #view-game .track .seg.on{background:var(--good)}
+  #view-game .track .seg.low.on{background:var(--warn)}
+  #view-game .center{text-align:center}
+  #view-game .shock{border-left:5px solid var(--warn)}
+  #view-game .policy{border-left:5px solid var(--accent)}
+  #view-game .gridopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  @media(max-width:560px){#view-game .gridopts{grid-template-columns:1fr}}
+  #view-game .tag{font-size:11px;padding:2px 7px;border-radius:10px;background:#eee8da;color:var(--muted);font-weight:600}
+  #view-game table{width:100%;border-collapse:collapse;font-size:13px}
+  #view-game th,#view-game td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  #view-game th{color:var(--muted);font-weight:600}
+  #view-game .winner{background:linear-gradient(90deg,#fff8e1,#fff);border:2px solid var(--gold)}
+  #view-game .flash{animation:fl .5s}
+  @keyframes fl{from{background:#fff3cd}to{background:#fff}}
+  #view-game details summary{cursor:pointer;font-weight:600;color:var(--accent)}
+  #view-game .foot{font-size:12px;color:var(--muted);text-align:center;margin:20px 0}
+
+  /* ===================== VIEW: RULEBOOK ===================== */
+  #view-rulebook{padding:12px 0}
+  #view-rulebook .page{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:16mm 15mm;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+  #view-rulebook .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--accent);padding-bottom:8px}
+  #view-rulebook h1{font-size:28px;margin:0;color:var(--accent)}
+  #view-rulebook h1 small{display:block;font-size:12px;color:var(--muted);letter-spacing:2px;font-weight:400;margin-top:3px}
+  #view-rulebook .meta{font-size:12px;color:var(--muted);text-align:right}
+  #view-rulebook h2{font-size:17px;margin:20px 0 8px;color:var(--ink);display:flex;align-items:center;gap:8px}
+  #view-rulebook .num{display:inline-flex;width:24px;height:24px;background:var(--accent);color:#fff;border-radius:50%;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+  #view-rulebook p{margin:6px 0}
+  #view-rulebook .lead{background:var(--box);border-left:4px solid var(--accent2);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px}
+  #view-rulebook table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+  #view-rulebook th,#view-rulebook td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  #view-rulebook th{background:var(--box);color:var(--muted);font-weight:600}
+  #view-rulebook .qcell{font-weight:700;color:#fff;text-align:center;border-radius:4px}
+  #view-rulebook .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+  #view-rulebook .step{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+  #view-rulebook .step b{color:var(--accent)}
+  #view-rulebook .step small{color:var(--muted)}
+  #view-rulebook .cols{columns:2;column-gap:18px;font-size:13px}
+  #view-rulebook .cols p{break-inside:avoid;margin:4px 0}
+  #view-rulebook .win{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #view-rulebook .wbox{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+  #view-rulebook .wbox.a{border-color:var(--accent)}
+  #view-rulebook .wbox.b{border-color:var(--warn)}
+  #view-rulebook .wbox h3{margin:0 0 4px;font-size:14px}
+  #view-rulebook .foot{font-size:11px;color:var(--muted);border-top:1px solid var(--line);margin-top:18px;padding-top:6px;display:flex;justify-content:space-between}
+  #view-rulebook .tagline{font-size:13px;color:var(--accent2);font-style:italic}
+  #view-rulebook ul{margin:4px 0;padding-left:18px;font-size:13px}
+  #view-rulebook li{margin:2px 0}
+
+  /* ===================== VIEW: CANVAS ===================== */
+  #view-canvas{padding:12px 0}
+  #view-canvas .page{width:297mm;min-height:210mm;margin:12px auto;background:#fff;padding:12mm 13mm;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+  #view-canvas .top{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--accent);padding-bottom:8px;margin-bottom:10px}
+  #view-canvas h1{font-size:24px;margin:0;color:var(--accent)}
+  #view-canvas h1 small{display:block;font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:2px;font-weight:400}
+  #view-canvas .meta{font-size:11px;color:var(--muted);text-align:right}
+  #view-canvas .grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(42mm,auto);gap:8px}
+  #view-canvas .cell{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;overflow:hidden}
+  #view-canvas .cell.hl{background:var(--box);border-color:var(--accent2)}
+  #view-canvas .cell.wide{grid-column:span 2}
+  #view-canvas .cell.full{grid-column:span 3;grid-auto-rows:auto}
+  #view-canvas .lbl{font-size:10.5px;letter-spacing:1px;color:var(--accent);font-weight:700;text-transform:uppercase;margin:0 0 5px;display:flex;align-items:center;gap:6px}
+  #view-canvas .lbl .ic{font-size:14px}
+  #view-canvas .cell p{margin:3px 0;font-size:12.5px}
+  #view-canvas .cell ul{margin:3px 0;padding-left:16px;font-size:12px}
+  #view-canvas .cell li{margin:2px 0}
+  #view-canvas .big{font-size:15px;font-weight:700}
+  #view-canvas .chip{display:inline-block;background:var(--accent);color:#fff;border-radius:12px;padding:2px 10px;font-size:11px;font-weight:600;margin:2px 3px 0 0}
+  #view-canvas .chip.o{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  #view-canvas .foot{font-size:10.5px;color:var(--muted);margin-top:8px;text-align:center}
+
+  /* ===================== PRINT ===================== */
+  @media print{
+    body{background:#fff}
+    .nav{display:none}
+    section[hidden]{display:none!important}
+    #view-rulebook{padding:0}#view-canvas{padding:0}
+    #view-rulebook .page,#view-canvas .page{box-shadow:none;margin:0;min-height:auto}
+    #view-rulebook .page{padding:14mm;width:auto}
+    #view-canvas .page{padding:10mm;width:auto;page:landscapepage}
+  }
+  @page{size:A4;margin:0}
+  @page landscapepage{size:A4 landscape;margin:0}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="brand">THE STARTING LINE<small>INCOME INEQUALITY · TOPIC 6</small></span>
+  <button id="nav-game" class="active" onclick="showView('game')">▶ Play Game</button>
+  <button id="nav-rulebook" onclick="showView('rulebook')">📖 Rulebook</button>
+  <button id="nav-canvas" onclick="showView('canvas')">🧩 Concept Canvas</button>
+  <span class="hintp">Tip: open Rulebook or Canvas, then Print → Save as PDF</span>
+</nav>
+
+<!-- ===================== GAME ===================== -->
+<section id="view-game">
+  <div class="wrap">
+    <div class="spread">
+      <h1>The Starting Line <small>A SERIOUS GAME ON INEQUALITY &amp; DEVELOPMENT</small></h1>
+      <div id="hud" class="row" style="display:none">
+        <span class="pill">Year <b id="yearNum">1</b>/6</span>
+        <span class="pill">Social Cohesion <span class="track" id="cohTrack"></span></span>
+        <span class="pill">Gini gap <b id="giniNow">–</b></span>
+      </div>
+    </div>
+    <div id="screen"></div>
+    <div class="foot">Values are a balanced design draft · Digital implementation · Mechanics = Economics</div>
+  </div>
+</section>
+
+<!-- ===================== RULEBOOK ===================== -->
+<section id="view-rulebook" hidden>
+  <div class="page">
+    <div class="top">
+      <h1>The Starting Line<small>RULEBOOK &amp; PLAYER GUIDE</small></h1>
+      <div class="meta">EPPE3573 · Topic 6<br>Income Inequality, Poverty &amp; Development<br>3–6 players · ~25 min</div>
+    </div>
+    <p class="tagline">"Everyone starts on a different line — can you catch up on your own?"</p>
+    <h2><span class="num">1</span>Objective &amp; Setup</h2>
+    <p class="lead"><b>Goal:</b> build as much wealth as you can over 6 "years". But beware — if the wealth gap grows too large and triggers <b>social unrest</b>, the hoarders lose the most. The real winner balances personal gain against keeping society stable.</p>
+    <p>Each player draws one class card (Q1–Q5) and takes starting resources from the table below. <b>This is the root of the game's unfairness — the starting points differ.</b></p>
+    <table>
+      <tr><th>Class</th><th>Start cash</th><th>Wage/yr</th><th>Starting assets / burden</th></tr>
+      <tr><td class="qcell" style="background:var(--q1)">Q1 Poorest</td><td>3</td><td>+2</td><td>2 debt + 1 dependent (pays 1 extra on shocks)</td></tr>
+      <tr><td class="qcell" style="background:var(--q2)">Q2</td><td>5</td><td>+3</td><td>1 debt</td></tr>
+      <tr><td class="qcell" style="background:var(--q3)">Q3 Middle</td><td>8</td><td>+4</td><td>none</td></tr>
+      <tr><td class="qcell" style="background:var(--q4)">Q4</td><td>12</td><td>+5</td><td>1 property (passive +2/yr)</td></tr>
+      <tr><td class="qcell" style="background:var(--q5)">Q5 Richest</td><td>18</td><td>+6</td><td>1 business (passive +3/yr)</td></tr>
+    </table>
+    <ul>
+      <li><b>By player count:</b> 3 → Q1/Q3/Q5; 4 → Q1/Q2/Q4/Q5; 5 → Q1–Q5; 6 → Q1/Q2/Q3/Q3/Q4/Q5.</li>
+      <li>Place the social-cohesion marker on space <b>5</b>, and the year marker on Year 1.</li>
+      <li>Shuffle the shock deck (12 cards) and policy deck (10 cards) face down.</li>
+    </ul>
+    <h2><span class="num">2</span>Turn Sequence &amp; Core Mechanics</h2>
+    <p>The game runs 6 years. <b>Each year, all players go through these 4 steps:</b></p>
+    <div class="steps">
+      <div class="step"><b>① Income</b><br>Collect wage + passive income by class, then pay <b>living cost 2</b> (same for everyone). Debtors' debt compounds first.<br><small>▸ Poverty trap: Q1 barely treads water, can't save.</small></div>
+      <div class="step"><b>② Shock</b><br>Draw 1 shock card and pay the listed amount. <b>The amount is the same for everyone</b>; can't pay → debt.<br><small>▸ Regressive shock: a flat cost hits the poor harder.</small></div>
+      <div class="step"><b>③ Action</b><br>Each player picks one: education, business/property, repay, borrow, or pass. Short on cash → auto-borrow.<br><small>▸ Credit constraint: the poor have lower limits and higher interest (1.5× vs 1.1×).</small></div>
+      <div class="step"><b>④ Policy Vote</b><br>Draw 1 policy card; everyone gets 1 vote, <b>majority passes</b>.<br><small>▸ Politics of redistribution: most reforms help the poor, hurt the rich.</small></div>
+    </div>
+    <p class="lead"><b>Year-end settlement:</b> measure the "richest − poorest" wealth gap (= the Gini). Gap &gt; 12 → social cohesion −1; ≤ 6 → +1. <b>Cohesion at zero → social unrest:</b> everyone loses 1/3 of cash, the top 2 lose extra.</p>
+    <div class="foot"><span>The Starting Line Rulebook · Page 1 of 2</span><span>Mechanics = Economics</span></div>
+  </div>
+
+  <div class="page">
+    <div class="top">
+      <h1 style="font-size:20px">The Starting Line · Rulebook<small style="letter-spacing:1px">CONT'D · ACTIONS · WIN/LOSS · GLOSSARY</small></h1>
+      <div class="meta">Page 2 of 2</div>
+    </div>
+    <h2><span class="num">3</span>Actions in Detail</h2>
+    <table>
+      <tr><th>Action</th><th>Cost</th><th>Effect</th></tr>
+      <tr><td>📘 Education</td><td>4 (drops to 1 after Free Education policy)</td><td><b>Wage permanently +2</b> from next year</td></tr>
+      <tr><td>🏭 Business / Property</td><td>6</td><td><b>Passive income +2/year</b></td></tr>
+      <tr><td>🏦 Borrow</td><td>—</td><td>Cash now, added to debt; limit = class level (Q1=2 … Q5=10)</td></tr>
+      <tr><td>💰 Repay</td><td>as paid</td><td>Reduces debt, cuts future interest</td></tr>
+    </table>
+    <ul>
+      <li><b>Debt interest (compounds yearly):</b> Q1/Q2 = 50%, Q3 = 25%, Q4/Q5 = 10%. The poor pay more to borrow and find it harder to escape.</li>
+      <li>When you can't pay a shock, the shortfall becomes debt.</li>
+    </ul>
+    <h2><span class="num">4</span>Win / Loss</h2>
+    <p><b>Final wealth = cash + asset value − unpaid debt.</b> Settle after 6 years:</p>
+    <div class="win">
+      <div class="wbox a"><h3>✔ Normal ending</h3>No social unrest triggered → <b>the wealthiest player wins individually.</b></div>
+      <div class="wbox b"><h3>🔥 Unrest ending</h3>Unrest was triggered → the <b>top 2 scores are halved</b>; anyone who voted for reform ≥ 3 times gets <b>+5</b> (resilience bonus).</div>
+    </div>
+    <p class="lead">The core tension: if the rich hoard and block redistribution, society collapses and <b>everyone loses</b> — the hoarders most. Cooperation and redistribution lead to a better collective outcome.</p>
+    <h2><span class="num">5</span>Glossary (Game term → Economic concept)</h2>
+    <div class="cols">
+      <p><b>Class cards Q1–Q5</b> → Income Quintiles</p>
+      <p><b>Starting-cash gap</b> → Wealth Inequality</p>
+      <p><b>Living cost</b> → Subsistence Cost</p>
+      <p><b>Can't afford to invest</b> → Poverty Trap</p>
+      <p><b>Credit limit / interest gap</b> → Credit Constraint</p>
+      <p><b>Shock cards</b> → External Shock</p>
+      <p><b>Education / Business cards</b> → Human Capital</p>
+      <p><b>Progressive tax / transfer cards</b> → Progressive Taxation &amp; Transfers</p>
+      <p><b>Richest − poorest gap</b> → Gini Coefficient</p>
+      <p><b>Social-cohesion track</b> → Social Cost of Inequality</p>
+      <p><b>Total wealth up, gap widens first</b> → Kuznets Curve</p>
+      <p><b>Dual win condition</b> → Collective Action Problem</p>
+    </div>
+    <div class="foot"><span>The Starting Line Rulebook · EPPE3573 International Economic Development</span><span>Digital version playable in the Game tab</span></div>
+  </div>
+</section>
+
+<!-- ===================== CONCEPT CANVAS ===================== -->
+<section id="view-canvas" hidden>
+  <div class="page">
+    <div class="top">
+      <h1>The Starting Line · Game Concept Canvas<small>EPPE3573 · WEEK 6 PITCH · GROUP 8</small></h1>
+      <div class="meta">Course: International Economic Development<br>Format: Digital web game · 3–6 players · ~25 min</div>
+    </div>
+    <div class="grid">
+      <div class="cell hl">
+        <p class="lbl"><span class="ic">🎯</span>Chosen Topic</p>
+        <p class="big">Topic 6: Income Inequality, Poverty &amp; Development</p>
+      </div>
+      <div class="cell">
+        <p class="lbl"><span class="ic">💡</span>Logline</p>
+        <p>Each player represents a household in a different income class climbing upward — but the poor can barely get ahead alone; only collective policy reform changes the outcome.</p>
+      </div>
+      <div class="cell">
+        <p class="lbl"><span class="ic">🕹️</span>Format</p>
+        <p><span class="chip">Digital</span><span class="chip o">Web App</span></p>
+        <p>Self-contained web page, pass-and-play; project it on screen for live playtesting.</p>
+      </div>
+      <div class="cell full hl">
+        <p class="lbl"><span class="ic">📚</span>Target Learning Outcomes</p>
+        <p>After playing, players should be able to feel and articulate:</p>
+        <ul style="columns:2;column-gap:24px">
+          <li>Why the bottom struggles to get ahead through effort alone (<b>poverty trap</b> + <b>credit constraint</b>)</li>
+          <li>Why the same shock hits the poor and rich so differently (<b>regressive vulnerability</b>)</li>
+          <li>How progressive tax, transfers and public education change the outcome (<b>redistribution tools</b>)</li>
+          <li>How extreme inequality (high <b>Gini</b>) ultimately harms everyone, including the rich</li>
+        </ul>
+      </div>
+      <div class="cell wide">
+        <p class="lbl"><span class="ic">⚙️</span>Core Mechanic (Mechanics = Economics)</p>
+        <ul>
+          <li><b>Asymmetric start:</b> five classes Q1–Q5 differ in cash, wage, assets and debt.</li>
+          <li><b>Regressive shock cards:</b> flat costs that hit the poor harder.</li>
+          <li><b>Invest vs borrow:</b> upgrades need capital; the poor can only borrow at high interest.</li>
+          <li><b>Policy voting:</b> the group votes on redistribution; the rich often vote against.</li>
+          <li><b>Gini + social-cohesion track:</b> too wide a gap triggers social unrest.</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <p class="lbl"><span class="ic">👥</span>Players &amp; Length</p>
+        <p>3–6 players · ~25 min (6 year-rounds), suited to live classroom playtesting.</p>
+        <p class="lbl" style="margin-top:8px"><span class="ic">🏆</span>Win Condition</p>
+        <p>Wealthiest wins; but if unrest triggers, hoarders' scores are halved and reform supporters gain a bonus.</p>
+      </div>
+      <div class="cell full">
+        <p class="lbl"><span class="ic">🧩</span>Embedded Economic Concepts</p>
+        <p>
+          <span class="chip o">Gini coefficient</span><span class="chip o">Poverty trap</span><span class="chip o">Credit constraint</span>
+          <span class="chip o">Kuznets curve</span><span class="chip o">Progressive tax &amp; transfers</span><span class="chip o">Human capital</span>
+          <span class="chip o">Regressive shocks</span><span class="chip o">Political economy of redistribution</span><span class="chip o">Collective action problem</span>
+        </p>
+      </div>
+    </div>
+    <div class="foot">Week 6 Concept Canvas · Next milestones: Week 10 alpha prototype internal test → Week 13 upload rulebook &amp; rationale → Weeks 13–14 live Game Expo</div>
+  </div>
+</section>
+
+<script>
+"use strict";
+function showView(v){
+  ["game","rulebook","canvas"].forEach(k=>{
+    document.getElementById("view-"+k).hidden = (k!==v);
+    document.getElementById("nav-"+k).classList.toggle("active", k===v);
+  });
+  window.scrollTo(0,0);
+}
+
+/* ===================== GAME LOGIC ===================== */
+const QUINT = {
+  Q1:{name:"Q1 Poorest",coins:3,wage:2,passive:0,debt:2,dependent:true,limit:2,rate:0.5,color:"var(--q1)"},
+  Q2:{name:"Q2 Low income",coins:5,wage:3,passive:0,debt:1,dependent:false,limit:4,rate:0.5,color:"var(--q2)"},
+  Q3:{name:"Q3 Middle",coins:8,wage:4,passive:0,debt:0,dependent:false,limit:6,rate:0.25,color:"var(--q3)"},
+  Q4:{name:"Q4 Well-off",coins:12,wage:5,passive:2,debt:0,dependent:false,limit:8,rate:0.1,color:"var(--q4)",asset:"Property"},
+  Q5:{name:"Q5 Richest",coins:18,wage:6,passive:3,debt:0,dependent:false,limit:10,rate:0.1,color:"var(--q5)",asset:"Business"}
+};
+const LINEUP = {3:["Q1","Q3","Q5"],4:["Q1","Q2","Q4","Q5"],5:["Q1","Q2","Q3","Q4","Q5"],6:["Q1","Q2","Q3","Q3","Q4","Q5"]};
+
+const SHOCKS = [
+  {t:"Serious Illness",d:"Everyone pays 3 (medical shock)",f:g=>all(g,p=>pay(p,g.healthcare?1:3,"illness"))},
+  {t:"Inflation",d:"Everyone pays 2",f:g=>all(g,p=>pay(p,2,"inflation"))},
+  {t:"Unemployment Wave",d:"Lowest-wage player: next-year wage −2",f:g=>{let p=g.players.reduce((a,b)=>b.wage<a.wage?b:a);p.wage=Math.max(1,p.wage-2);log(g,`Unemployment: ${p.name2} wage drops to ${p.wage}`)}},
+  {t:"Rent Spike",d:"Players without property pay 2",f:g=>all(g,p=>{if(!p.owned.includes("Property")&&!p.owned.includes("Business"))pay(p,2,"rent")})},
+  {t:"School Fees",d:"Households with dependents pay 2",f:g=>all(g,p=>{if(p.dependent)pay(p,2,"school fees")})},
+  {t:"Interest Rate Rise",d:"All debtors: debt +25%",f:g=>all(g,p=>{if(p.debt>0){let a=Math.round(p.debt*0.25);p.debt+=a;log(g,`Rate rise: ${p.name2} debt +${a}`)}})},
+  {t:"Workplace Injury",d:"Players without education pay 2",f:g=>all(g,p=>{if(!p.edu)pay(p,2,"injury")})},
+  {t:"Natural Disaster",d:"Everyone pays 2, Q1/Q2 extra 1",f:g=>all(g,p=>pay(p,(p.q==="Q1"||p.q==="Q2")?3:2,"disaster"))},
+  {t:"Market Downturn",d:"Players with assets pay 2",f:g=>all(g,p=>{if(p.owned.length)pay(p,2,"downturn")})},
+  {t:"Health Recovery",d:"Everyone +1 (positive shock)",f:g=>all(g,p=>{p.coins+=1})},
+  {t:"Universal Subsidy",d:"Q1/Q2 +2",f:g=>all(g,p=>{if(p.q==="Q1"||p.q==="Q2")p.coins+=2})},
+  {t:"Economic Boom",d:"Everyone: next-year wage +1",f:g=>all(g,p=>{p.wage+=1})}
+];
+
+const POLICIES = [
+  {t:"Progressive Tax & Transfer",d:"Q4/Q5 each pay 3, split among Q1/Q2",eco:"Progressive taxation + transfers",f:g=>{let pool=0;g.players.forEach(p=>{if(p.q==="Q4"||p.q==="Q5"){pay(p,3,"tax");pool+=3}});let rec=g.players.filter(p=>p.q==="Q1"||p.q==="Q2");if(rec.length){let each=Math.floor(pool/rec.length);rec.forEach(p=>p.coins+=each);log(g,`Transfer: Q1/Q2 each receive ${each}`)}}},
+  {t:"Free Public Education",d:"Education investment drops to 1",eco:"Public education breaks the human-capital barrier",f:g=>{g.eduCost=1;log(g,"Education cost reduced to 1")}},
+  {t:"Universal Healthcare",d:"Medical shocks −2 from now on",eco:"Social protection cuts illness-driven poverty",f:g=>{g.healthcare=true;log(g,"Universal healthcare enabled")}},
+  {t:"Microfinance",d:"Q1/Q2 credit limit +3, interest → 10%",eco:"Eases the credit constraint",f:g=>all(g,p=>{if(p.q==="Q1"||p.q==="Q2"){p.limit+=3;p.rate=0.1}})},
+  {t:"Minimum Wage Law",d:"Q1/Q2 wage permanently +1",eco:"Labour protection lifts bottom incomes",f:g=>all(g,p=>{if(p.q==="Q1"||p.q==="Q2")p.wage+=1})},
+  {t:"Infrastructure Investment",d:"Everyone +2 (public works jobs)",eco:"Public investment drives broad growth",f:g=>all(g,p=>{p.coins+=2})},
+  {t:"Capital Gains Tax",d:"Q4/Q5 lose 1 passive per asset",eco:"Taxing asset income",f:g=>all(g,p=>{if((p.q==="Q4"||p.q==="Q5")&&p.passive>0){p.passive=Math.max(0,p.passive-1)}})},
+  {t:"Austerity & Cuts",d:"Q1/Q2 each pay 1 (subsidies cut)",eco:"Fiscal austerity leaves the bottom more fragile",f:g=>all(g,p=>{if(p.q==="Q1"||p.q==="Q2")pay(p,1,"austerity")})},
+  {t:"Gender Equal Employment",d:"Players with dependents: wage +1",eco:"Higher labour participation unlocks productivity",f:g=>all(g,p=>{if(p.dependent)p.wage+=1})},
+  {t:"Tax Cuts for the Rich",d:"Q4/Q5 each +2",eco:"Trickle-down questioned (may widen the gap)",f:g=>all(g,p=>{if(p.q==="Q4"||p.q==="Q5")p.coins+=2})}
+];
+
+const DEBRIEF = [
+  "To the player who started as Q1: how often did you want to invest but couldn't afford it? How is that like a real poverty trap?",
+  "The same 'Illness' shock card — how different did it feel for Q1 versus Q5? Why does a flat cost hurt the poor more?",
+  "Which policies did you pass? Which did you reject? How did the voting motives of rich and poor players differ?",
+  "If social unrest was triggered: what caused it? How could it have been avoided?",
+  "In the real world, which policy tools best help the bottom move up? Who bears the cost?",
+  "What real factors does this game leave out (gender, race, geography, luck)? How would they change the outcome?"
+];
+
+let G=null;
+function pay(p,amt,why){ if(p.coins>=amt){p.coins-=amt;} else {let short=amt-p.coins;p.coins=0;p.debt+=short; if(G)log(G,`${p.name2} can't afford ${why}, debt +${short}`);} }
+function all(g,fn){g.players.forEach(fn);}
+function log(g,msg){g.logs.unshift(msg);}
+function wealth(p){return p.coins + p.owned.length*4 - p.debt;}
+
+function newGame(n){
+  const line=LINEUP[n];
+  const players=line.map((q,i)=>{
+    const t=QUINT[q];
+    return {q,idx:i,name2:`Player ${i+1} · ${q}`, coins:t.coins, wage:t.wage, passive:t.passive,
+      debt:t.debt, dependent:t.dependent, limit:t.limit, rate:t.rate, color:t.color,
+      owned:t.asset?[t.asset]:[], edu:false, frozen:false, yes:0, startQ:q};
+  });
+  return {n,players,year:1,coh:5,eduCost:4,healthcare:false,unrest:false,logs:["Game starts — notice how everyone's starting point differs"],phase:"income"};
+}
+
+const screen=document.getElementById("screen");
+function hud(){
+  if(!G){document.getElementById("hud").style.display="none";return;}
+  document.getElementById("hud").style.display="flex";
+  document.getElementById("yearNum").textContent=G.year;
+  document.getElementById("giniNow").textContent=giniGap();
+  const tr=document.getElementById("cohTrack");tr.innerHTML="";
+  for(let i=1;i<=5;i++){const s=document.createElement("div");s.className="seg"+(i<=G.coh?" on":"")+(G.coh<=2?" low":"");tr.appendChild(s);}
+}
+function giniGap(){const w=G.players.map(wealth);return Math.max(...w)-Math.min(...w);}
+
+function playerCards(active){
+  return `<div class="players">`+G.players.map(p=>`
+    <div class="pcard ${active===p.idx?'flash':''}" style="border-color:${p.color}">
+      <span class="qtag" style="background:${p.color}">${p.q}</span>
+      <h3>${p.name2.split(" · ")[0]}</h3>
+      <div class="stat"><span>Cash</span><b class="big">${p.coins}</b></div>
+      <div class="stat"><span>Wage/yr</span><b>+${p.wage}</b></div>
+      <div class="stat"><span>Passive</span><b>+${p.passive}</b></div>
+      <div class="stat"><span>Debt</span><b style="color:${p.debt>0?'var(--warn)':'inherit'}">${p.debt}</b></div>
+      <div class="stat"><span>Assets</span><b>${p.owned.join(", ")||"—"}${p.edu?" 📘":""}</b></div>
+      <div class="stat muted"><span>Wealth</span><b>${wealth(p)}</b></div>
+    </div>`).join("")+`</div>`;
+}
+function logBox(){return `<div class="log">${G.logs.map(l=>`<div>${l}</div>`).join("")}</div>`;}
+function logCard(){return `<div class="card"><b>Game log</b>${logBox()}</div>`;}
+
+function renderSetup(){
+  G=null;hud();
+  screen.innerHTML=`
+  <div class="card center">
+    <h2 style="margin-top:0">Welcome to The Starting Line</h2>
+    <p class="hint" style="font-size:15px;max-width:640px;margin:0 auto 6px">
+      3–6 players each represent a household in a different income class, climbing upward over 6 "years".<br>
+      The poor will find it hard to get ahead on their own — unless everyone votes through policy reforms together.</p>
+    <p class="hint">About 25 minutes · take turns on the same device (pass-and-play)</p>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      ${[3,4,5,6].map(n=>`<button onclick="start(${n})">Start · ${n} players</button>`).join("")}
+    </div>
+    <details style="margin-top:18px;text-align:left;max-width:660px;margin-left:auto;margin-right:auto">
+      <summary>How to play (4 steps each year)</summary>
+      <div class="hint" style="font-size:14px">
+      <b>1 Income</b>: collect wage + passive income by class, then pay living cost 2. Short on cash → you go into debt. Debt compounds each year — the poor pay higher interest.<br>
+      <b>2 Shock</b>: draw 1 shock card; a flat cost hits the poor harder.<br>
+      <b>3 Action</b>: each player picks one — education, business/property, repay, borrow, or pass. If you can't afford an investment you can auto-borrow the shortfall (added to debt).<br>
+      <b>4 Policy vote</b>: draw 1 policy card, everyone gets 1 vote, majority passes.<br>
+      <b>Year end</b>: measure the "richest − poorest" gap (the Gini). Too wide → social cohesion falls; at zero → social unrest: everyone loses, hoarders worst.</div>
+    </details>
+  </div>`;
+}
+window.start=function(n){G=newGame(n);hud();renderIncome();};
+
+function renderIncome(){
+  G.phase="income";
+  G.players.forEach(p=>{
+    p.frozen=false;
+    if(p.debt>0){let intr=Math.round(p.debt*p.rate);p.debt+=intr; if(intr>0)log(G,`${p.name2} debt interest +${intr} (rate ${Math.round(p.rate*100)}%)`);}
+    let gain=p.wage+p.passive;p.coins+=gain;
+    pay(p,2,"living cost");
+  });
+  log(G,`—— Year ${G.year} · income settled ——`);
+  hud();
+  screen.innerHTML=`
+  <div class="card">
+    <div class="spread"><h2 style="margin:0">Year ${G.year} · ① Income</h2>
+      <button onclick="renderShock()">Draw shock card ▸</button></div>
+    <p class="hint">Each player receives wage + passive, then pays living cost 2. Look at Q1: almost treading water — the poverty trap.</p>
+    ${playerCards()}
+  </div>
+  ${logCard()}`;
+}
+
+function renderShock(){
+  G.phase="shock";
+  const s=SHOCKS[Math.floor(Math.random()*SHOCKS.length)];
+  s.f(G);
+  log(G,`⚡ Shock: ${s.t} — ${s.d}`);
+  hud();
+  screen.innerHTML=`
+  <div class="card shock">
+    <span class="tag" style="background:#f8d7da;color:#842029">SHOCK CARD</span>
+    <h2 style="margin:8px 0 2px">⚡ ${s.t}</h2>
+    <p class="hint" style="font-size:15px">${s.d}</p>
+    <div class="spread"><span class="muted">The same amount lands very differently on the poor and the rich.</span>
+      <button onclick="startAction()">Go to action phase ▸</button></div>
+  </div>
+  <div class="card">${playerCards()}</div>
+  ${logCard()}`;
+}
+
+let actIdx=0;
+function startAction(){actIdx=0;G.phase="action";renderAction();}
+function renderAction(){
+  if(actIdx>=G.players.length){startPolicy();return;}
+  const p=G.players[actIdx];
+  hud();
+  const cost=G.eduCost;
+  const canEdu=!p.edu;
+  const room=Math.max(0,p.limit-p.debt);
+  const eduAfford = p.coins>=cost || (p.coins+room)>=cost;
+  const canBiz = p.coins>=6 || (p.coins+room)>=6;
+  screen.innerHTML=`
+  <div class="card" style="border-color:${p.color};border-width:2px">
+    <div class="spread">
+      <h2 style="margin:0">③ Action — <span style="color:${p.color}">${p.name2}</span></h2>
+      <span class="pill">Cash <b>${p.coins}</b> · Debt <b>${p.debt}</b> · Can borrow <b>${room}</b></span>
+    </div>
+    <p class="hint">One action per player per year. If you can't afford an investment, the shortfall is auto-borrowed (added to debt at your interest rate).</p>
+    <div class="gridopts">
+      <button class="${canEdu&&eduAfford?'':'sec'}" ${canEdu&&eduAfford?'':'disabled'} onclick="doAct('edu')">
+        📘 Education (cost ${cost})<br><small>Wage permanently +2 from next year</small></button>
+      <button class="${canBiz?'':'sec'}" ${canBiz?'':'disabled'} onclick="doAct('biz')">
+        🏭 Business/Property (cost 6)<br><small>Passive income +2/year</small></button>
+      <button class="sec" ${p.debt>0&&p.coins>0?'':'disabled'} onclick="doAct('repay')">
+        💰 Repay debt (up to 5)<br><small>Cuts future interest</small></button>
+      <button class="ghost" onclick="doAct('borrow')" ${room>0?'':'disabled'}>
+        🏦 Borrow (+3 cash)<br><small>Added to debt</small></button>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="sec" onclick="doAct('pass')">Pass ▸</button></div>
+  </div>
+  <div class="card">${playerCards(p.idx)}</div>`;
+}
+window.doAct=function(kind){
+  const p=G.players[actIdx];
+  if(kind==="edu"){buyInvest(p,G.eduCost);p.edu=true;p.wage+=2;log(G,`${p.name2} invests in education, wage → ${p.wage}`);}
+  else if(kind==="biz"){buyInvest(p,6);p.owned.push("Business");p.passive+=2;log(G,`${p.name2} starts a business, passive → +${p.passive}`);}
+  else if(kind==="repay"){let r=Math.min(5,p.coins,p.debt);p.coins-=r;p.debt-=r;log(G,`${p.name2} repays ${r}`);}
+  else if(kind==="borrow"){let rm=Math.max(0,p.limit-p.debt);let b=Math.min(3,rm);if(b>0){p.coins+=b;p.debt+=b;log(G,`${p.name2} borrows ${b}`);}}
+  else {log(G,`${p.name2} passes this year`);}
+  actIdx++;
+  renderAction();
+};
+function buyInvest(p,cost){
+  if(p.coins>=cost){p.coins-=cost;}
+  else {let short=cost-p.coins;p.coins=0;p.debt+=short;log(G,`${p.name2} borrows ${short} to invest`);}
+}
+
+let pol=null,voteIdx=0,votes=[];
+function startPolicy(){
+  G.phase="policy";
+  pol=POLICIES[Math.floor(Math.random()*POLICIES.length)];
+  voteIdx=0;votes=[];
+  renderVote();
+}
+function renderVote(){
+  if(voteIdx>=G.players.length){tallyVote();return;}
+  const p=G.players[voteIdx];
+  hud();
+  screen.innerHTML=`
+  <div class="card policy">
+    <span class="tag" style="background:#d1e7dd;color:#0f5132">POLICY CARD</span>
+    <h2 style="margin:8px 0 2px">📜 ${pol.t}</h2>
+    <p class="hint" style="font-size:15px">${pol.d}</p>
+    <p class="muted" style="font-size:13px">Economics: ${pol.eco}</p>
+    <hr style="border:none;border-top:1px solid var(--line)">
+    <h3 style="margin:6px 0"><span style="color:${p.color}">${p.name2}</span> votes (${voteIdx+1}/${G.players.length})</h3>
+    <p class="hint">Think: is this policy good or bad for <b>your class</b>?</p>
+    <div class="row">
+      <button style="background:var(--good)" onclick="castVote(true)">✔ For</button>
+      <button class="warn" onclick="castVote(false)">✘ Against</button>
+    </div>
+  </div>
+  <div class="card">${playerCards(p.idx)}</div>`;
+}
+window.castVote=function(v){votes.push(v);if(v)G.players[voteIdx].yes++;voteIdx++;renderVote();};
+function tallyVote(){
+  const yes=votes.filter(v=>v).length,no=votes.length-yes;
+  const passed=yes>no;
+  if(passed)pol.f(G);
+  log(G,`📜 Policy "${pol.t}" ${passed?"PASSED":"REJECTED"} (for ${yes} : against ${no})`);
+  hud();
+  screen.innerHTML=`
+  <div class="card policy">
+    <h2 style="margin:0 0 4px">📜 ${pol.t} — ${passed?'<span style="color:var(--good)">PASSED ✔</span>':'<span style="color:var(--warn)">REJECTED ✘</span>'}</h2>
+    <p class="hint">For ${yes} · Against ${no}. ${passed?pol.d:"The policy did not pass; nothing changes."}</p>
+    <div class="spread"><span class="muted">${passed?"Redistribution usually relies on a bottom + middle majority.":"Rich opposition alone can block reform — that's the political resistance."}</span>
+      <button onclick="endYear()">Year-end settlement ▸</button></div>
+  </div>
+  <div class="card">${playerCards()}</div>
+  ${logCard()}`;
+}
+
+function endYear(){
+  const gap=giniGap();
+  let msg;
+  if(gap>12){G.coh--;msg=`Gap ${gap} is wide → social cohesion −1 (now ${G.coh})`;}
+  else if(gap<=6){G.coh=Math.min(5,G.coh+1);msg=`Gap ${gap} is narrow → social cohesion +1 (now ${G.coh})`;}
+  else {msg=`Gap ${gap} is moderate → social cohesion unchanged (${G.coh})`;}
+  log(G,`📊 Year end: ${msg}`);
+  hud();
+  let unrestBlock="";
+  if(G.coh<=0 && !G.unrest){
+    G.unrest=true;
+    const sorted=[...G.players].sort((a,b)=>wealth(b)-wealth(a));
+    G.players.forEach(p=>{let loss=Math.floor(p.coins/3);p.coins-=loss;});
+    sorted.slice(0,2).forEach(p=>{let x=Math.floor(p.coins/4);p.coins-=x;});
+    log(G,"🔥 Social unrest! Everyone loses 1/3 of cash, top 2 lose extra.");
+    unrestBlock=`<div class="card shock"><h2 style="margin:0">🔥 Social unrest breaks out</h2>
+      <p class="hint">Cohesion hit zero. Everyone loses 1/3 of their cash; the two biggest hoarders lose a further 1/4. Extreme inequality ultimately harms everyone — including the rich.</p></div>`;
+  }
+  const last=G.year>=6;
+  screen.innerHTML=`
+  ${unrestBlock}
+  <div class="card">
+    <div class="spread"><h2 style="margin:0">Year ${G.year} · Year-end</h2>
+      <button onclick="${last?'renderEnd()':'nextYear()'}">${last?'See final results ▸':'Go to Year '+(G.year+1)+' ▸'}</button></div>
+    <p class="hint">${msg}</p>
+    ${playerCards()}
+  </div>
+  ${logCard()}`;
+}
+window.endYear=endYear;
+window.nextYear=function(){G.year++;renderIncome();};
+
+function renderEnd(){
+  G.phase="over";
+  const ranked=[...G.players].map(p=>{let base=wealth(p);return {p,base,final:base};});
+  ranked.sort((a,b)=>b.base-a.base);
+  if(G.unrest){
+    ranked.forEach((r,i)=>{ if(i<2)r.final=Math.round(r.base/2); if(r.p.yes>=3)r.final+=5; });
+  }
+  ranked.sort((a,b)=>b.final-a.final);
+  const win=ranked[0];
+  hud();
+  const startGap = (()=>{const w=G.players.map(p=>QUINT[p.startQ].coins);return Math.max(...w)-Math.min(...w);})();
+  screen.innerHTML=`
+  <div class="card winner center">
+    <h2 style="margin:0">🏆 Winner: ${win.p.name2}</h2>
+    <p class="hint">Final score ${win.final}${G.unrest?" (after unrest adjustment)":""}</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Final ranking</h3>
+    <table>
+      <tr><th>Rank</th><th>Player</th><th>Start class</th><th>Final wealth</th>${G.unrest?"<th>Adj. score</th>":""}<th>Reform votes</th></tr>
+      ${ranked.map((r,i)=>`<tr${i===0?' style="background:#fff8e1"':''}>
+        <td>${i+1}</td><td>${r.p.name2.split(" · ")[0]} · ${r.p.q}</td>
+        <td>${r.p.startQ}</td><td><b>${r.base}</b></td>${G.unrest?`<td>${r.final}</td>`:""}<td>${r.p.yes}×</td></tr>`).join("")}
+    </table>
+    <p class="hint" style="margin-top:12px">
+      Starting wealth gap: <b>${startGap}</b> → ending gap: <b>${giniGap()}</b>.
+      ${giniGap()<startGap?"You managed to narrow inequality 👏":"Inequality widened further."}
+      ${G.unrest?"⚠ Social unrest broke out; hoarders' scores were cut and reform supporters earned a resilience bonus.":"Society stayed stable."}
+    </p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Debrief (facilitator leads 5 min)</h3>
+    <ol class="hint" style="font-size:14px;padding-left:20px">${DEBRIEF.map(q=>`<li style="margin:4px 0">${q}</li>`).join("")}</ol>
+  </div>
+  <div class="center"><button onclick="renderSetup()">Play again ↺</button></div>
+  ${logCard()}`;
+}
+window.renderEnd=renderEnd;
+window.renderShock=renderShock;window.startAction=startAction;window.renderSetup=renderSetup;window.showView=showView;
+
+renderSetup();
+</script>
+</body>
+</html>
